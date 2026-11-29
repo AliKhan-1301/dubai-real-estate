@@ -5,27 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dubai Property Market</title>
 <meta name="description" content="Dubai Land Department sales 2015 to 2026, cleaned and analysed: volumes, off-plan share, price per square metre by area and bedroom, and where prices have grown since 2022. By Ali Khan.">
-<meta name="theme-color" content="#f6f5f1">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
 <script src="dashboard-data.js"></script>
 <style>
+/* Palette: Ali Khan's "ink and signal" (as on alikhan-1301.github.io). Signal orange marks the series that matters
+   (off-plan, the selected area), ink the comparison (ready, all of Dubai). */
 :root {
-  --bg: #f6f5f1; --card: #ffffff; --ink: #16181d; --muted: #5f6570; --line: #e4e2dc; --head: #13233a; --on-head: #f6f5f1;
-  --ready: #1c7ed6; --offplan: #c2410c; --gold: #b08a3e; --up: #2b8a3e; --down: #c92a2a;
+  --bg: #f7f6f2; --card: #fbfaf7; --ink: #121212; --muted: #66655f; --line: #dcdad2; --head: #121212; --on-head: #f7f6f2;
+  --ready: #121212; --offplan: #ff4f00; --gold: #ff4f00; --dot: #b3b0a6; --up: #121212; --down: #ff4f00;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root {
-  --bg: #0f1114; --card: #171a1f; --ink: #ebedf0; --muted: #9aa2ad; --line: #2a2f36; --head: #13233a; --on-head: #ebedf0;
-  --ready: #4dabf7; --offplan: #ff8a4c; --gold: #d8b46a; --up: #69db7c; --down: #ff6b6b; color-scheme: dark } }
+  --bg: #0f0f0e; --card: #1a1a18; --ink: #f1efe8; --muted: #a09e95; --line: #2d2c28; --head: #1a1a18; --on-head: #f1efe8;
+  --ready: #f1efe8; --offplan: #ff6a26; --gold: #ff6a26; --dot: #4d4c46; --up: #f1efe8; --down: #ff6a26; color-scheme: dark } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--sans); }
+h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+.kpi .l, .sub, .filters label, th, footer, .seg button { font-family: var(--mono); }
+.kpi .v, td.n { font-family: var(--mono); }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 32px; display: grid; gap: 16px; }
 h1, h2, p { margin: 0; }
 a { color: var(--ready); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
 .up { color: var(--up); } .down { color: var(--down); }
-header.top { background: var(--head); color: var(--on-head); border-radius: 12px; padding: 22px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: end; border-bottom: 3px solid var(--gold); }
-header.top h1 { font-size: 24px; font-weight: 650; }
+header.top { background: var(--head); color: var(--on-head); border-radius: 12px; padding: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: end; border-bottom: 3px solid var(--offplan); }
+header.top h1 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.1; }
+header.top h1 em { font-style: italic; color: var(--offplan); }
 header.top p { opacity: .85; font-size: 14px; max-width: 72ch; margin-top: 4px; }
 header.top a { color: inherit; font-size: 13px; opacity: .85; }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -38,7 +50,7 @@ header.top a { color: inherit; font-size: 13px; opacity: .85; }
 select, input[type=search] { font: inherit; font-size: 14px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 38px; }
 .row { display: grid; gap: 16px; }
 .r2 { grid-template-columns: 1.3fr 1fr; } .r2b { grid-template-columns: 1fr 1fr; }
-.card h2 { font-size: 15px; font-weight: 650; }
+.card h2 { font-size: 20px; line-height: 1.2; }
 .sub { font-size: 13px; color: var(--muted); margin: 2px 0 12px; }
 .chart { position: relative; height: 320px; } .chart.sm { height: 260px; } .chart.lg { height: 420px; }
 .callout { font-size: 13.5px; border-left: 3px solid var(--gold); padding: 2px 0 2px 10px; margin-top: 10px; }
@@ -70,7 +82,7 @@ footer { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; j
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Dubai property market, 2015 to 2026</h1>
+      <h1>Dubai property market, <em>2015 to 2026</em></h1>
       <p>Every Dubai Land Department property sale since 2015, cleaned and analysed: where people buy, what a square metre costs, and how fast prices moved. Last 12 months to <span id="asof"></span>.</p>
     </div>
     <div style="display:grid;gap:4px;text-align:right">
@@ -139,7 +151,7 @@ footer { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; j
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C = { ready: css('--ready'), off: css('--offplan'), gold: css('--gold'), muted: css('--muted'), line: css('--line'), ink: css('--ink') };
-Chart.defaults.color = C.muted; Chart.defaults.borderColor = C.line; Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = C.muted; Chart.defaults.borderColor = C.line; Chart.defaults.font.family = css('--mono');
 Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 300 };
 const fmt = x => x == null ? '–' : Math.round(x).toLocaleString('en-US');
 const aed = x => x >= 1e9 ? `AED ${(x / 1e9).toFixed(1)}bn` : x >= 1e6 ? `AED ${(x / 1e6).toFixed(1)}M` : `AED ${fmt(x)}`;
@@ -157,7 +169,7 @@ $('k4').textContent = `${K.l12_offplan_share}%`; $('k4s').innerHTML = chg(K.l12_
 const M = DATA.months.slice(0, -1);  // the last month is partial
 let measure = 'n';
 const volChart = new Chart($('c-vol'), { type: 'bar', data: { labels: M, datasets: [
-  { label: 'Ready', data: [], backgroundColor: C.ready, stack: 's' }, { label: 'Off-plan', data: [], backgroundColor: C.off, stack: 's' }] },
+  { label: 'Ready', data: [], backgroundColor: css('--dot'), stack: 's' }, { label: 'Off-plan', data: [], backgroundColor: C.off, stack: 's' }] },
   options: { maintainAspectRatio: false, barPercentage: 1, categoryPercentage: 1,
     scales: { x: { stacked: true, ticks: { callback: (v, i) => M[i].endsWith('-01') ? M[i].slice(0, 4) : '', autoSkip: false, maxRotation: 0 }, grid: { display: false } }, y: { stacked: true, ticks: { callback: v => measure === 'n' ? fmt(v) : `${fmt(v / 1000)}bn` } } },
     plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { mode: 'index', intersect: false, callbacks: { label: c => `${c.dataset.label}: ${measure === 'n' ? fmt(c.parsed.y) + ' sales' : aed(c.parsed.y * 1e6)}` } } } } });
@@ -229,7 +241,7 @@ const Q = A.filter(a => a.unit_ppsm && a.vs2022 != null), medOf = v => { const s
 const mx = medOf(Q.map(a => a.unit_ppsm)), my = medOf(Q.map(a => a.vs2022));
 const lines = { id: 'lines', afterDatasetsDraw(c) { const g = c.ctx, { left, right, top, bottom } = c.chartArea, x = c.scales.x.getPixelForValue(mx), y = c.scales.y.getPixelForValue(my);
   g.save(); g.strokeStyle = C.muted; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.moveTo(left, y); g.lineTo(right, y); g.stroke();
-  g.setLineDash([]); g.fillStyle = C.muted; g.font = '11px sans-serif'; g.fillText('more affordable, rising faster', left + 6, top + 12); g.textAlign = 'right'; g.fillText('premium, rising faster', right - 6, top + 12); g.restore(); } };
+  g.setLineDash([]); g.fillStyle = C.muted; g.font = `11px ${css('--mono')}`; g.fillText('more affordable, rising faster', left + 6, top + 12); g.textAlign = 'right'; g.fillText('premium, rising faster', right - 6, top + 12); g.restore(); } };
 new Chart($('c-quad'), { type: 'bubble', plugins: [lines], data: { datasets: [{ data: Q.map(a => ({ x: a.unit_ppsm, y: a.vs2022, r: Math.max(4, Math.sqrt(a.sales) / 5), a })), backgroundColor: C.off + '88', borderColor: C.off }] },
   options: { maintainAspectRatio: false, onClick: (e, els) => els.length && explore(els[0].element.$context.raw.a.area),
     scales: { x: { title: { display: true, text: 'apartment AED per m², last 12 months' }, ticks: { callback: v => fmt(v) } }, y: { title: { display: true, text: 'change since 2022' }, ticks: { callback: v => `${v}%` } } },
@@ -246,9 +258,12 @@ $('rooms-note').innerHTML = `A studio costs a median <b>${aed(R[0].median_price)
 const P = DATA.projects.slice(0, 10);
 new Chart($('c-proj'), { type: 'bar', data: { labels: P.map(p => p.project), datasets: [
   { label: 'Off-plan', data: P.map(p => Math.round(p.sales * p.offplan / 100)), backgroundColor: C.off, stack: 's' },
-  { label: 'Ready', data: P.map(p => p.sales - Math.round(p.sales * p.offplan / 100)), backgroundColor: C.ready, stack: 's' }] },
+  { label: 'Ready', data: P.map(p => p.sales - Math.round(p.sales * p.offplan / 100)), backgroundColor: css('--dot'), stack: 's' }] },
   options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { callback: v => fmt(v) } }, y: { stacked: true, grid: { display: false } } },
     plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.x)}` } } } } });
+
+// charts measure legends with the fallback font; redraw once IBM Plex Mono has loaded so nothing is pushed off the edge
+document.fonts.ready.then(() => Object.values(Chart.instances).forEach(c => c.update('none')));
 
 // ---- method tables
 $('log').innerHTML = `<tbody>${DATA.log.map(l => `<tr><td>${esc(l.step)}</td><td class="n">${fmt(l.rows)}</td></tr>`).join('')}</tbody>`;
