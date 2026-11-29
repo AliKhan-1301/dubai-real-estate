@@ -1,0 +1,7 @@
+,step,rows
+0,all transactions in the export,1825513
+1,sales only (mortgages and gifts removed),1394670
+2,market sales only (developer and lease-to-own registrations removed),1324086
+3,1 Jan 2015 onwards (drops a few mistyped dates such as the year 1416),1024696
+4,"price at least AED 10,000",1024451
+5,price per m² inside the 0.5th to 99.5th percentile of its property type,1014201

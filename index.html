@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dubai Property Market</title>
+<meta name="description" content="Dubai Land Department sales 2015 to 2026, cleaned and analysed: volumes, off-plan share, price per square metre by area and bedroom, and where prices have grown since 2022. By Ali Khan.">
+<meta name="theme-color" content="#f6f5f1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<script src="dashboard-data.js"></script>
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --ink: #16181d; --muted: #5f6570; --line: #e4e2dc; --head: #13233a; --on-head: #f6f5f1;
+  --ready: #1c7ed6; --offplan: #c2410c; --gold: #b08a3e; --up: #2b8a3e; --down: #c92a2a;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0f1114; --card: #171a1f; --ink: #ebedf0; --muted: #9aa2ad; --line: #2a2f36; --head: #13233a; --on-head: #ebedf0;
+  --ready: #4dabf7; --offplan: #ff8a4c; --gold: #d8b46a; --up: #69db7c; --down: #ff6b6b; color-scheme: dark } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 32px; display: grid; gap: 16px; }
+h1, h2, p { margin: 0; }
+a { color: var(--ready); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .down { color: var(--down); }
+header.top { background: var(--head); color: var(--on-head); border-radius: 12px; padding: 22px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: end; border-bottom: 3px solid var(--gold); }
+header.top h1 { font-size: 24px; font-weight: 650; }
+header.top p { opacity: .85; font-size: 14px; max-width: 72ch; margin-top: 4px; }
+header.top a { color: inherit; font-size: 13px; opacity: .85; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.kpi .l { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.kpi .v { font-size: 30px; font-weight: 700; margin: 2px 0; }
+.kpi .s { font-size: 13px; color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.filters label { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+select, input[type=search] { font: inherit; font-size: 14px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 38px; }
+.row { display: grid; gap: 16px; }
+.r2 { grid-template-columns: 1.3fr 1fr; } .r2b { grid-template-columns: 1fr 1fr; }
+.card h2 { font-size: 15px; font-weight: 650; }
+.sub { font-size: 13px; color: var(--muted); margin: 2px 0 12px; }
+.chart { position: relative; height: 320px; } .chart.sm { height: 260px; } .chart.lg { height: 420px; }
+.callout { font-size: 13.5px; border-left: 3px solid var(--gold); padding: 2px 0 2px 10px; margin-top: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: none; color: var(--muted); padding: 6px 12px; font: 500 13px inherit; cursor: pointer; min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px 16px; }
+.tablewrap { overflow: auto; max-height: 520px; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { position: sticky; top: 0; background: var(--card); text-align: left; padding: 9px 10px; border-bottom: 2px solid var(--line); color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; cursor: pointer; user-select: none; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+td small { display: block; color: var(--muted); font-size: 11.5px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td, tbody tr.sel td { background: var(--bg); }
+tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 14px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; color: var(--muted); }
+.notes li b { color: var(--ink); font-weight: 600; }
+.mini { font-size: 13px; margin-top: 8px; }
+.mini td, .mini th { padding: 5px 8px; position: static; cursor: default; }
+footer { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
+@media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, 1fr); } .r2, .r2b, .notes { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .kpi .v { font-size: 24px; } .chart, .chart.lg { height: 300px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Dubai property market, 2015 to 2026</h1>
+      <p>Every Dubai Land Department property sale since 2015, cleaned and analysed: where people buy, what a square metre costs, and how fast prices moved. Last 12 months to <span id="asof"></span>.</p>
+    </div>
+    <div style="display:grid;gap:4px;text-align:right">
+      <a href="https://github.com/AliKhan-1301/dubai-real-estate">Code and method on GitHub ↗</a>
+      <a href="https://alikhan-1301.github.io/">By Ali Khan ↗</a>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Last 12 months against the 12 months before">
+    <div class="card kpi"><div class="l">Sales, last 12 months</div><div class="v num" id="k1"></div><div class="s" id="k1s"></div></div>
+    <div class="card kpi"><div class="l">Value, last 12 months</div><div class="v num" id="k2"></div><div class="s" id="k2s"></div></div>
+    <div class="card kpi"><div class="l">Median apartment price per m²</div><div class="v num" id="k3"></div><div class="s" id="k3s"></div></div>
+    <div class="card kpi"><div class="l">Off-plan share of sales</div><div class="v num" id="k4"></div><div class="s" id="k4s"></div></div>
+  </section>
+
+  <section class="card filters" aria-label="Filters for the two charts below">
+    <label for="f-type">Property type <select id="f-type"><option value="all">All types</option><option value="Unit" selected>Apartments (units)</option><option value="Villa">Villas</option><option value="Land">Land</option><option value="Building">Whole buildings</option></select></label>
+    <label for="f-reg">Registration <select id="f-reg"><option value="all">Off-plan and ready</option><option value="1">Off-plan only</option><option value="0">Ready only</option></select></label>
+    <div class="seg" role="group" aria-label="Measure"><button type="button" data-m="n" aria-pressed="true">Number of sales</button><button type="button" data-m="v" aria-pressed="false">Value (AED)</button></div>
+  </section>
+
+  <section class="row r2">
+    <div class="card"><h2>Sales per month</h2><p class="sub">Off-plan (bought before completion) and ready properties. The current month is left out because it is incomplete.</p>
+      <div class="chart"><canvas id="c-vol" role="img" aria-label="Stacked monthly sales, off-plan and ready"></canvas></div><p class="callout" id="vol-note"></p></div>
+    <div class="card"><h2>Median price per m², by quarter</h2><p class="sub" id="price-sub"></p>
+      <div class="chart"><canvas id="c-price" role="img" aria-label="Median price per square metre by quarter, off-plan and ready"></canvas></div><p class="callout" id="price-note"></p></div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><div><h2>Areas, last 12 months</h2><p class="sub">The 56 areas with at least 300 sales. DLD uses official land-area names; the grey line is the project most buyers there bought into. Click an area to chart its prices.</p></div>
+      <input type="search" id="q" placeholder="Search area or project" aria-label="Search areas"></div>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </section>
+
+  <section class="row r2b">
+    <div class="card"><h2 id="ex-title">Apartment price per m² over time</h2><p class="sub">Quarterly median for the selected area against all of Dubai. Quarters with fewer than 20 sales are left out.</p>
+      <div class="chart"><canvas id="c-area" role="img" aria-label="Selected area's apartment price per square metre against Dubai"></canvas></div><p class="callout" id="ex-note"></p></div>
+    <div class="card"><h2>Price level against growth since 2022</h2><p class="sub">Each bubble is an area with enough apartment sales in 2022 and the last 12 months; size is sales volume.</p>
+      <div class="chart"><canvas id="c-quad" role="img" aria-label="Bubble chart of apartment price level against price growth since 2022, by area"></canvas></div><p class="callout" id="quad-note"></p></div>
+  </section>
+
+  <section class="row r2b">
+    <div class="card"><h2>What a bedroom costs</h2><p class="sub">Apartments sold in the last 12 months: median price and median price per m².</p>
+      <div class="chart sm"><canvas id="c-rooms" role="img" aria-label="Median apartment price by number of bedrooms"></canvas></div><p class="callout" id="rooms-note"></p></div>
+    <div class="card"><h2>Busiest master projects</h2><p class="sub">Sales in the last 12 months, split by how much was off-plan.</p>
+      <div class="chart sm"><canvas id="c-proj" role="img" aria-label="Sales by master project"></canvas></div></div>
+  </section>
+
+  <section class="card notes">
+    <div><h2>How the data was cleaned</h2><table class="mini" id="log"></table></div>
+    <div><h2>Checked against DLD's published totals</h2>
+      <table class="mini" id="check"></table>
+      <ul>
+        <li><b>2019 to 2023 agree within 8%.</b> From 2025 the transaction file holds more sales than DLD's published table. The extra rows are mostly off-plan pre-registrations, which the published table appears to count differently; it is not resolved here, so volumes from 2025 are read as trends rather than official totals.</li>
+        <li><b>The 2026 slowdown is real:</b> DLD's own table shows 38,264 sales in Q2 2026 against 53,244 in Q2 2025.</li>
+        <li><b>Prices are medians per m² of registered area,</b> not adjusted for inflation, size or finishing.</li>
+        <li><b>Growth by area mixes two effects:</b> homes getting dearer, and newer, pricier projects launching there. In mostly off-plan areas such as Dubai World Central, much of the rise is the second. A repeat-sales index would separate them.</li>
+      </ul></div>
+  </section>
+
+  <footer><span>Data: Dubai Land Department, "Real Estate Transactions", data.dubai (downloaded November 2026). Analysis in Python (pandas).</span><span id="gen"></span></footer>
+</div>
+
+<script>
+// All numbers are computed in analysis.py; this script only draws them and applies the filters.
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { ready: css('--ready'), off: css('--offplan'), gold: css('--gold'), muted: css('--muted'), line: css('--line'), ink: css('--ink') };
+Chart.defaults.color = C.muted; Chart.defaults.borderColor = C.line; Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 300 };
+const fmt = x => x == null ? '–' : Math.round(x).toLocaleString('en-US');
+const aed = x => x >= 1e9 ? `AED ${(x / 1e9).toFixed(1)}bn` : x >= 1e6 ? `AED ${(x / 1e6).toFixed(1)}M` : `AED ${fmt(x)}`;
+const chg = (a, b, unit = '%') => { const v = unit === 'pts' ? a - b : 100 * (a - b) / b; return `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}${unit === 'pts' ? ' pts' : '%'}</span> vs the 12 months before`; };
+const K = DATA.kpi, TYPES = { Unit: 'apartments', Villa: 'villas', Land: 'land plots', Building: 'whole buildings' };
+
+// ---- KPIs
+$('asof').textContent = K.as_of; $('gen').textContent = `Last sale in the data: ${K.as_of}`;
+$('k1').textContent = fmt(K.l12_sales); $('k1s').innerHTML = chg(K.l12_sales, K.p12_sales);
+$('k2').textContent = `AED ${K.l12_value_bn}bn`; $('k2s').innerHTML = chg(K.l12_value_bn, K.p12_value_bn);
+$('k3').textContent = `AED ${fmt(K.l12_unit_ppsm)}`; $('k3s').innerHTML = chg(K.l12_unit_ppsm, K.p12_unit_ppsm);
+$('k4').textContent = `${K.l12_offplan_share}%`; $('k4s').innerHTML = chg(K.l12_offplan_share, K.p12_offplan_share, 'pts');
+
+// ---- volume and price charts, driven by the filters
+const M = DATA.months.slice(0, -1);  // the last month is partial
+let measure = 'n';
+const volChart = new Chart($('c-vol'), { type: 'bar', data: { labels: M, datasets: [
+  { label: 'Ready', data: [], backgroundColor: C.ready, stack: 's' }, { label: 'Off-plan', data: [], backgroundColor: C.off, stack: 's' }] },
+  options: { maintainAspectRatio: false, barPercentage: 1, categoryPercentage: 1,
+    scales: { x: { stacked: true, ticks: { callback: (v, i) => M[i].endsWith('-01') ? M[i].slice(0, 4) : '', autoSkip: false, maxRotation: 0 }, grid: { display: false } }, y: { stacked: true, ticks: { callback: v => measure === 'n' ? fmt(v) : `${fmt(v / 1000)}bn` } } },
+    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { mode: 'index', intersect: false, callbacks: { label: c => `${c.dataset.label}: ${measure === 'n' ? fmt(c.parsed.y) + ' sales' : aed(c.parsed.y * 1e6)}` } } } } });
+const priceChart = new Chart($('c-price'), { type: 'line', data: { labels: DATA.quarters, datasets: [
+  { label: 'Ready', data: [], borderColor: C.ready, backgroundColor: C.ready, pointRadius: 0, borderWidth: 2, spanGaps: true },
+  { label: 'Off-plan', data: [], borderColor: C.off, backgroundColor: C.off, pointRadius: 0, borderWidth: 2, spanGaps: true }] },
+  options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+    scales: { x: { ticks: { callback: (v, i) => DATA.quarters[i].endsWith('Q1') ? DATA.quarters[i].slice(0, 4) : '', autoSkip: false, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { callback: v => fmt(v) } } },
+    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: AED ${fmt(c.parsed.y)} per m²` } } } } });
+
+function redraw() {
+  const type = $('f-type').value, reg = $('f-reg').value;
+  const series = [0, 1].map(o => M.map(() => 0));
+  for (const [m, t, o, n, v] of DATA.monthly) if (m < M.length && (type === 'all' || t === type) && (reg === 'all' || +reg === o)) series[o][m] += measure === 'n' ? n : v;
+  volChart.data.datasets.forEach((ds, o) => { ds.data = series[o]; ds.hidden = reg !== 'all' && +reg !== o; });
+  volChart.update();
+  const yr = y => M.reduce((s, m, i) => m.startsWith(y) ? s + series[0][i] + series[1][i] : s, 0);
+  const a25 = yr('2025'), a24 = yr('2024'), y26 = M.filter(m => m.startsWith('2026')).length, a26 = yr('2026'), a25p = M.reduce((s, m, i) => m.startsWith('2025') && +m.slice(5) <= y26 ? s + series[0][i] + series[1][i] : s, 0);
+  const what = measure === 'n' ? 'sales' : 'sales value';
+  $('vol-note').innerHTML = `${{ all: 'Property', Unit: 'Apartment', Villa: 'Villa', Land: 'Land', Building: 'Building' }[type]} ${what}: 2025 was ${a24 ? `${a25 >= a24 ? '+' : ''}${(100 * (a25 / a24 - 1)).toFixed(0)}% on 2024` : 'the peak year'}; January to ${M[M.length - 1].slice(5) === '10' ? 'October' : 'the latest full month'} 2026 is <b>${(100 * (a26 / a25p - 1)).toFixed(0)}%</b> against the same months of 2025.`;
+
+  const pt = type === 'Villa' ? 'Villa' : 'Unit';
+  $('price-sub').textContent = `${pt === 'Unit' ? 'Apartments' : 'Villas'}, AED per square metre${type !== pt ? ' (price trends are shown for apartments when land or buildings are selected)' : ''}. Quarters with fewer than 50 sales are left out.`;
+  [0, 1].forEach(o => { const arr = DATA.quarters.map(() => null); for (const [q, t, oo, med, s] of DATA.price) if (t === pt && oo === o && s >= 50) arr[q] = med; priceChart.data.datasets[o].data = arr; priceChart.data.datasets[o].hidden = reg !== 'all' && +reg !== o; });
+  priceChart.update();
+  const r = priceChart.data.datasets[0].data, i19 = DATA.quarters.indexOf('2019Q4'), il = r.length - 1;
+  const last = r[il] ?? r[il - 1];
+  $('price-note').innerHTML = last && r[i19] ? `Ready ${pt === 'Unit' ? 'apartments' : 'villas'} cost a median <b>AED ${fmt(last)} per m²</b> now, against AED ${fmt(r[i19])} at the end of 2019 (<b>${last >= r[i19] ? '+' : ''}${(100 * (last / r[i19] - 1)).toFixed(0)}%</b>).` : '';
+}
+$('f-type').onchange = $('f-reg').onchange = redraw;
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { measure = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); redraw(); });
+redraw();
+
+// ---- area table and explorer
+const A = DATA.areas;
+const COLS = [['area', 'Area'], ['sales', 'Sales'], ['value_m', 'Value (AED m)'], ['median_price', 'Median price'], ['unit_ppsm', 'Apartment AED/m²'], ['villa_ppsm', 'Villa AED/m²'], ['offplan', 'Off-plan %'], ['yoy', 'Apt. price, 1 yr'], ['vs2022', 'Apt. price vs 2022']];
+let sortK = 'sales', dir = -1, sel = A[0].area;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pctCell = v => v == null ? '<td class="n">–</td>' : `<td class="n ${v >= 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</td>`;
+function table() {
+  const q = $('q').value.trim().toLowerCase();
+  const rows = A.filter(a => !q || a.area.toLowerCase().includes(q) || a.known_as.toLowerCase().includes(q))
+    .sort((x, y) => { const p = x[sortK], r = y[sortK]; if (p == null) return 1; if (r == null) return -1; return dir * (p < r ? -1 : p > r ? 1 : 0); });
+  $('tbl').innerHTML = `<thead><tr>${COLS.map(([k, l]) => `<th data-k="${k}" aria-sort="${sortK === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${sortK === k ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(a => `<tr data-a="${esc(a.area)}" class="${a.area === sel ? 'sel' : ''}" tabindex="0"><td><b>${esc(a.area)}</b>${a.known_as && a.known_as !== a.area ? `<small>${esc(a.known_as)}</small>` : ''}</td><td class="n">${fmt(a.sales)}</td><td class="n">${fmt(a.value_m)}</td><td class="n">${fmt(a.median_price)}</td><td class="n">${fmt(a.unit_ppsm)}</td><td class="n">${fmt(a.villa_ppsm)}</td><td class="n">${a.offplan.toFixed(0)}%</td>${pctCell(a.yoy)}${pctCell(a.vs2022)}</tr>`).join('') || '<tr><td colspan="9">No area matches.</td></tr>'}</tbody>`;
+}
+$('tbl').addEventListener('click', e => { const th = e.target.closest('th'); if (th) { const k = th.dataset.k; dir = sortK === k ? -dir : (k === 'area' ? 1 : -1); sortK = k; table(); return; } const tr = e.target.closest('tr[data-a]'); if (tr) explore(tr.dataset.a); });
+$('tbl').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-a]'); if (tr) explore(tr.dataset.a); } });
+$('q').addEventListener('input', table);
+const HQ = DATA.hist_quarters, dubai = HQ.map(() => null); DATA.dubai_hist.forEach(([q, v]) => dubai[q] = v);
+const areaChart = new Chart($('c-area'), { type: 'line', data: { labels: HQ, datasets: [
+  { label: 'Selected area', data: [], borderColor: C.gold, backgroundColor: C.gold, borderWidth: 2.5, pointRadius: 2, spanGaps: true },
+  { label: 'All of Dubai', data: dubai, borderColor: C.muted, backgroundColor: C.muted, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.5 }] },
+  options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+    scales: { x: { ticks: { callback: (v, i) => HQ[i].endsWith('Q1') ? HQ[i].slice(0, 4) : '', autoSkip: false, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { callback: v => fmt(v) } } },
+    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: AED ${fmt(c.parsed.y)} per m²` } } } } });
+function explore(name) {
+  sel = name; table();
+  const a = A.find(x => x.area === name), h = HQ.map(() => null); (DATA.hist[name] || []).forEach(([q, v]) => h[q] = v);
+  areaChart.data.datasets[0].label = name; areaChart.data.datasets[0].data = h; areaChart.update();
+  $('ex-title').textContent = `${name}${a.known_as && a.known_as !== name ? ` (${a.known_as})` : ''}: apartment price per m²`;
+  $('ex-note').innerHTML = !a.unit_ppsm ? `Too few apartment sales here to chart a price; ${fmt(a.sales)} sales in total, mostly ${a.villa_ppsm ? 'villas' : 'other property'}.`
+    : `Median <b>AED ${fmt(a.unit_ppsm)} per m²</b>, ${a.unit_ppsm > K.l12_unit_ppsm ? 'above' : 'below'} the Dubai median of AED ${fmt(K.l12_unit_ppsm)}. ${a.offplan.toFixed(0)}% of sales were off-plan${a.vs2022 != null ? `, and apartment prices are <b>${a.vs2022 >= 0 ? '+' : ''}${a.vs2022.toFixed(0)}%</b> since 2022` : ''}.`;
+}
+table(); explore(sel);
+
+// ---- quadrant
+const Q = A.filter(a => a.unit_ppsm && a.vs2022 != null), medOf = v => { const s = [...v].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const mx = medOf(Q.map(a => a.unit_ppsm)), my = medOf(Q.map(a => a.vs2022));
+const lines = { id: 'lines', afterDatasetsDraw(c) { const g = c.ctx, { left, right, top, bottom } = c.chartArea, x = c.scales.x.getPixelForValue(mx), y = c.scales.y.getPixelForValue(my);
+  g.save(); g.strokeStyle = C.muted; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.moveTo(left, y); g.lineTo(right, y); g.stroke();
+  g.setLineDash([]); g.fillStyle = C.muted; g.font = '11px sans-serif'; g.fillText('more affordable, rising faster', left + 6, top + 12); g.textAlign = 'right'; g.fillText('premium, rising faster', right - 6, top + 12); g.restore(); } };
+new Chart($('c-quad'), { type: 'bubble', plugins: [lines], data: { datasets: [{ data: Q.map(a => ({ x: a.unit_ppsm, y: a.vs2022, r: Math.max(4, Math.sqrt(a.sales) / 5), a })), backgroundColor: C.off + '88', borderColor: C.off }] },
+  options: { maintainAspectRatio: false, onClick: (e, els) => els.length && explore(els[0].element.$context.raw.a.area),
+    scales: { x: { title: { display: true, text: 'apartment AED per m², last 12 months' }, ticks: { callback: v => fmt(v) } }, y: { title: { display: true, text: 'change since 2022' }, ticks: { callback: v => `${v}%` } } },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const a = c.raw.a; return [`${a.area}${a.known_as && a.known_as !== a.area ? ' (' + a.known_as + ')' : ''}`, `AED ${fmt(a.unit_ppsm)}/m², ${a.vs2022 > 0 ? '+' : ''}${a.vs2022.toFixed(0)}% since 2022`, `${fmt(a.sales)} sales`]; } } } } } });
+const best = Q.filter(a => a.unit_ppsm < mx && a.vs2022 > my).sort((x, y) => y.sales - x.sales).slice(0, 3);
+$('quad-note').innerHTML = `Median area: AED ${fmt(mx)}/m² and +${my.toFixed(0)}% since 2022. Busiest areas that are both cheaper and faster-rising: ${best.map(a => `<b>${esc(a.known_as || a.area)}</b> (+${a.vs2022.toFixed(0)}%)`).join(', ')}. Click a bubble to chart it.`;
+
+// ---- bedrooms and projects
+const R = DATA.rooms;
+new Chart($('c-rooms'), { type: 'bar', data: { labels: R.map(r => r.rooms), datasets: [{ label: 'Median price', data: R.map(r => r.median_price), backgroundColor: C.ready, yAxisID: 'y' }, { type: 'line', label: 'AED per m²', data: R.map(r => r.ppsm), borderColor: C.gold, backgroundColor: C.gold, yAxisID: 'y2' }] },
+  options: { maintainAspectRatio: false, scales: { y: { ticks: { callback: v => `${(v / 1e6).toFixed(1)}M` }, title: { display: true, text: 'median price (AED)' } }, y2: { position: 'right', grid: { display: false }, ticks: { callback: v => fmt(v) }, title: { display: true, text: 'AED per m²' } }, x: { grid: { display: false } } },
+    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { callbacks: { afterBody: i => `${fmt(R[i[0].dataIndex].sales)} sales, median ${R[i[0].dataIndex].size} m²` } } } } });
+$('rooms-note').innerHTML = `A studio costs a median <b>${aed(R[0].median_price)}</b> for ${R[0].size} m²; a two-bedroom ${aed(R[2].median_price)}. Per m², one-bedrooms are the cheapest (AED ${fmt(R[1].ppsm)}) and larger homes cost more per m², not less.`;
+const P = DATA.projects.slice(0, 10);
+new Chart($('c-proj'), { type: 'bar', data: { labels: P.map(p => p.project), datasets: [
+  { label: 'Off-plan', data: P.map(p => Math.round(p.sales * p.offplan / 100)), backgroundColor: C.off, stack: 's' },
+  { label: 'Ready', data: P.map(p => p.sales - Math.round(p.sales * p.offplan / 100)), backgroundColor: C.ready, stack: 's' }] },
+  options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { callback: v => fmt(v) } }, y: { stacked: true, grid: { display: false } } },
+    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.x)}` } } } } });
+
+// ---- method tables
+$('log').innerHTML = `<tbody>${DATA.log.map(l => `<tr><td>${esc(l.step)}</td><td class="n">${fmt(l.rows)}</td></tr>`).join('')}</tbody>`;
+$('check').innerHTML = `<thead><tr><th>Year</th><th>DLD published</th><th>This export</th><th>Gap</th></tr></thead><tbody>${DATA.check.map(c => `<tr><td>${c.year}</td><td class="n">${fmt(c.dld_published_sales)}</td><td class="n">${fmt(c.export_all_sales)}</td><td class="n">${c.gap_pct > 0 ? '+' : ''}${c.gap_pct}%</td></tr>`).join('')}</tbody>`;
+</script>
+</body>
+</html>
